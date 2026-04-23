@@ -1,8 +1,6 @@
 # Linux-file-system# 🗂️ Linux Filesystem Hierarchy — Quick Reference Notes
 
 > **Purpose:** Personal reference note for Linux/Kali filesystem structure.  
-> **Use:** Forget korle eto dekhe quickly rehgain kora jai.
-
 ---
 
 ## 📌 What is FHS?
