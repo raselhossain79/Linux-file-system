@@ -6,7 +6,7 @@
 ## 📌 What is FHS?
 
 **FHS = Filesystem Hierarchy Standard**  
-Linux-er sakal distro (including Kali) ei standard follow kore.  
+
 Everything starts from **`/`** (root) — single tree structure.
 
 ```
