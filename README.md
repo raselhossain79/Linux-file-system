@@ -1,11 +1,13 @@
-# Linux-file-system# 🗂️ Linux Filesystem Hierarchy — Quick Reference Notes
+# Linux-file-system
 
-> **Purpose:** Personal reference note for Linux/Kali filesystem structure.  
+# 🗂️ Linux Filesystem Hierarchy — Quick Reference Notes
+
+> **Purpose:** Personal reference note for Linux/Kali filesystem structure.
 ---
 
 ## 📌 What is FHS?
 
-**FHS = Filesystem Hierarchy Standard**  
+**FHS = Filesystem Hierarchy Standard**
 
 Everything starts from **`/`** (root) — single tree structure.
 
@@ -38,19 +40,19 @@ Everything starts from **`/`** (root) — single tree structure.
 ---
 
 ### `/` — Root Directory
-- **Entire filesystem-er starting point.**
+- **The starting point of the entire filesystem.**
 - All other directories branch from here.
-- Only `root` user has full write access here.
-- **Analogy:** Windows-er `C:\` er moto, but everything starts here — no drive letters.
+- Only the `root` user has full write access here.
+- **Analogy:** Similar to Windows' `C:\`, but everything starts here — no drive letters.
 
 ```bash
-ls /        # dekho ki ki ache root-e
+ls /        # list everything in the root directory
 ```
 
 ---
 
 ### `/bin` — Essential User Binaries
-- **Basic commands** — system boot hote parle ebong single-user mode-eo kaj kore.
+- **Basic commands** — functional even during system boot and in single-user mode.
 - Symlink to `/usr/bin` on modern distros (Ubuntu/Kali).
 - **Contains:** `ls`, `cp`, `mv`, `rm`, `cat`, `echo`, `bash`, `sh`, `grep`, `ping`
 
@@ -64,7 +66,7 @@ ls -la /bin     # usually -> /usr/bin (symlink)
 ---
 
 ### `/sbin` — System/Admin Binaries
-- Commands for **system administration** — root/sudo needed mostly.
+- Commands for **system administration** — mostly require root/sudo.
 - Symlink to `/usr/sbin` on modern distros.
 - **Contains:** `iptables`, `ip`, `ifconfig`, `reboot`, `shutdown`, `fdisk`, `fsck`, `useradd`, `usermod`
 
@@ -73,7 +75,7 @@ which iptables   # /usr/sbin/iptables
 sudo /sbin/reboot
 ```
 
-> 🔴 **Pentesting relevance:** `iptables` rules bypass, network config reading in post-exploitation.
+> 🔴 **Pentesting relevance:** `iptables` rules bypass, reading network config during post-exploitation.
 
 ---
 
@@ -99,7 +101,7 @@ sudo /sbin/reboot
 | `/etc/network/interfaces` | Network interface config |
 
 ```bash
-cat /etc/passwd         # user list dekhte
+cat /etc/passwd         # view user list
 cat /etc/os-release     # OS version
 cat /etc/hosts          # local DNS entries
 ```
@@ -109,7 +111,7 @@ cat /etc/hosts          # local DNS entries
 ---
 
 ### `/home` — User Home Directories
-- Each regular user-er personal directory: `/home/username/`
+- Each regular user has a personal directory: `/home/username/`
 - **Contains:** Personal files, config dotfiles (`.bashrc`, `.ssh/`, `.bash_history`)
 
 ```bash
@@ -123,7 +125,7 @@ ls -la /home/rasel/.ssh/    # SSH keys!
 ---
 
 ### `/root` — Root User's Home
-- `root` user-er home directory — `/home/root` **na**, directly `/root`
+- Home directory of the `root` user — **not** `/home/root`, directly `/root`.
 - Regular users cannot access this.
 
 ```bash
@@ -131,13 +133,13 @@ sudo ls /root
 sudo cat /root/.bash_history
 ```
 
-> 🔴 **Pentesting relevance:** Post-exploitation-e `/root/.ssh/`, `/root/.bash_history` check kora standard step.
+> 🔴 **Pentesting relevance:** During post-exploitation, checking `/root/.ssh/` and `/root/.bash_history` is a standard step.
 
 ---
 
 ### `/tmp` — Temporary Files
-- **All users write access** — reboot-e wipe hoy (usually).
-- Programs temporary files rakhe ekhane.
+- **All users have write access** — usually wiped on reboot.
+- Programs store temporary files here.
 - **World-writable** directory.
 
 ```bash
@@ -145,7 +147,7 @@ ls /tmp
 echo "test" > /tmp/test.txt
 ```
 
-> 🔴 **Pentesting relevance:** Malicious scripts/payloads often dropped here. `find /tmp -writable` — privilege escalation check. Many exploits use `/tmp` as staging area.
+> 🔴 **Pentesting relevance:** Malicious scripts/payloads are often dropped here. `find /tmp -writable` — privilege escalation check. Many exploits use `/tmp` as a staging area.
 
 ---
 
@@ -176,13 +178,13 @@ ls /var/www/html/               # web files
 ---
 
 ### `/proc` — Process Information (Virtual FS)
-- **Virtual filesystem** — disk-e exist kore na, kernel generate kore real-time-e.
-- Running processes and system info expose kore.
+- **Virtual filesystem** — does not exist on disk; the kernel generates it in real-time.
+- Exposes running processes and system information.
 - **Important entries:**
 
 | Path | Purpose |
 |------|---------|
-| `/proc/[PID]/` | Each running process-er directory |
+| `/proc/[PID]/` | Directory for each running process |
 | `/proc/[PID]/cmdline` | Process command line arguments |
 | `/proc/[PID]/environ` | Process environment variables |
 | `/proc/[PID]/maps` | Memory mappings |
@@ -196,17 +198,17 @@ ls /var/www/html/               # web files
 cat /proc/version           # kernel version
 cat /proc/cpuinfo
 cat /proc/net/tcp           # open TCP connections (hex format)
-ls /proc/1234/              # PID 1234 er info
+ls /proc/1234/              # info for PID 1234
 cat /proc/1234/environ      # environment variables!
 ```
 
-> 🔴 **Pentesting relevance:** `/proc/[PID]/environ` — environment variables-e credentials. `/proc/net/tcp` — internal network discovery. LFI vulnerability-te `/proc/self/environ` — RCE possible.
+> 🔴 **Pentesting relevance:** `/proc/[PID]/environ` — credentials in environment variables. `/proc/net/tcp` — internal network discovery. In LFI vulnerabilities, `/proc/self/environ` can lead to RCE.
 
 ---
 
 ### `/sys` — System/Kernel Information (Virtual FS)
 - Another **virtual filesystem** — hardware & kernel subsystem info.
-- `/proc` er modern alternative for hardware info.
+- Modern alternative to `/proc` for hardware information.
 
 ```bash
 cat /sys/class/net/eth0/address     # MAC address
@@ -216,14 +218,14 @@ ls /sys/class/net/                  # network interfaces
 ---
 
 ### `/dev` — Device Files
-- **Everything is a file** — hardware devices file hisebe represent hoy ekhane.
+- **Everything is a file** — hardware devices are represented as files here.
 - **Important entries:**
 
 | Device | Purpose |
 |--------|---------|
 | `/dev/sda`, `/dev/sdb` | Hard disks |
 | `/dev/sda1`, `/dev/sda2` | Disk partitions |
-| `/dev/null` | Null device — output discard |
+| `/dev/null` | Null device — discards output |
 | `/dev/zero` | Zero generator |
 | `/dev/random` | Random data generator |
 | `/dev/urandom` | Non-blocking random data |
@@ -261,32 +263,32 @@ ls /usr/bin/ | grep python      # python binaries
 ls /usr/local/bin/              # manually installed tools
 ```
 
-> 🔴 **Pentesting relevance:** `/usr/local/bin/` — custom scripts check for SUID. Kali-te most tools `/usr/bin/` ya `/usr/share/` e thake.
+> 🔴 **Pentesting relevance:** `/usr/local/bin/` — check custom scripts for SUID. On Kali, most tools are in `/usr/bin/` or `/usr/share/`.
 
 ---
 
 ### `/opt` — Optional/Third-party Software
 - **Manually installed** large third-party applications.
-- Package manager bypass kore install korle ekhane rakha hoy.
-- **Kali-te common:** BurpSuite, custom tools often `/opt/` e
+- Used when bypassing the package manager for installation.
+- **Common on Kali:** BurpSuite, custom tools are often placed in `/opt/`
 
 ```bash
 ls /opt/
 ls /opt/BurpSuiteCommunity/
 ```
 
-> 🔴 **Pentesting relevance:** Custom vulnerable apps (HackTheBox setup, etc.) often `/opt/` e. Misconfigured permissions check: `find /opt -writable`
+> 🔴 **Pentesting relevance:** Custom vulnerable apps (HackTheBox setups, etc.) are often in `/opt/`. Check for misconfigured permissions: `find /opt -writable`
 
 ---
 
 ### `/lib` & `/lib64` — Shared Libraries
-- Programs-er shared libraries (`.so` files) — Windows-er DLL-er moto.
+- Shared libraries (`.so` files) used by programs — similar to Windows DLLs.
 - Symlink to `/usr/lib` on modern distros.
 - **`/lib64`** — 64-bit libraries.
 
 ```bash
 ls /lib/x86_64-linux-gnu/       # shared libs
-ldd /bin/ls                     # ls binary ki ki library use kore
+ldd /bin/ls                     # libraries used by the ls binary
 ```
 
 ---
@@ -303,13 +305,13 @@ ldd /bin/ls                     # ls binary ki ki library use kore
 ```bash
 ls /boot/
 cat /boot/grub/grub.cfg     # bootloader config
-uname -r                    # current running kernel version
+uname -r                    # currently running kernel version
 ```
 
 ---
 
 ### `/media` — Removable Media Mount Points
-- USB drives, CD/DVDs automatically mount ekhane.
+- USB drives, CD/DVDs are automatically mounted here.
 
 ```bash
 ls /media/
@@ -319,7 +321,7 @@ ls /media/usb/
 ---
 
 ### `/mnt` — Manual Mount Points
-- Admin manually mount kore temporary filesystems ekhane.
+- Admin manually mounts temporary filesystems here.
 
 ```bash
 sudo mount /dev/sdb1 /mnt/
@@ -330,8 +332,8 @@ sudo umount /mnt/
 ---
 
 ### `/run` — Runtime Data
-- System boot-er por runtime data — PIDs, sockets, locks.
-- Every reboot-e fresh.
+- Runtime data after system boot — PIDs, sockets, locks.
+- Fresh on every reboot.
 
 ```bash
 ls /run/
@@ -341,8 +343,8 @@ cat /run/sshd.pid       # SSH daemon PID
 ---
 
 ### `/srv` — Service Data
-- Web servers, FTP servers-er data ekhane rakha hoy.
-- `/var/www/` er alternative (convention varies by distro).
+- Data for web servers, FTP servers is stored here.
+- Alternative to `/var/www/` (convention varies by distro).
 
 ---
 
@@ -364,7 +366,7 @@ cat /run/sshd.pid       # SSH daemon PID
 ```bash
 # Useful one-liners
 ls /usr/share/wordlists/                        # available wordlists
-gunzip /usr/share/wordlists/rockyou.txt.gz      # rockyou unzip
+gunzip /usr/share/wordlists/rockyou.txt.gz      # unzip rockyou
 ls /usr/share/nmap/scripts/ | grep http         # HTTP nmap scripts
 searchsploit apache 2.4                         # search exploits
 ```
@@ -374,7 +376,7 @@ searchsploit apache 2.4                         # search exploits
 ## 🔐 Privilege Escalation — Key Filesystem Checks
 
 ```bash
-# SUID binaries find kora
+# Find SUID binaries
 find / -perm -4000 -type f 2>/dev/null
 
 # World-writable files
@@ -392,7 +394,7 @@ cat /etc/crontab
 ls /etc/cron.d/
 ls /etc/cron.daily/
 
-# Readable shadow file?
+# Is shadow file readable?
 ls -la /etc/shadow
 
 # Config files with passwords
@@ -427,8 +429,8 @@ Examples:
 ```bash
 stat /etc/passwd            # detailed file info
 ls -la /etc/shadow          # permission check
-chmod 755 script.sh         # permission set
-chown root:root file        # ownership change
+chmod 755 script.sh         # set permissions
+chown root:root file        # change ownership
 ```
 
 ---
@@ -454,13 +456,13 @@ chown root:root file        # ownership change
 
 ## 📝 Notes
 
-- `/dev/shm` — shared memory, **world-writable**, often used as alternative to `/tmp` for payload staging (not always logged)
-- `df -h` — disk usage dekhte
-- `lsblk` — block devices dekhte  
-- `mount` — current mount points dekhte
-- `findmnt` — tree format-e mount points
+- `/dev/shm` — shared memory, **world-writable**, often used as an alternative to `/tmp` for payload staging (not always logged)
+- `df -h` — check disk usage
+- `lsblk` — list block devices
+- `mount` — view current mount points
+- `findmnt` — view mount points in tree format
 
 ---
 
-*Reference: Linux FHS 3.0 | Kali Linux Documentation*  
+*Reference: Linux FHS 3.0 | Kali Linux Documentation*
 *GitHub: [raselhossain79](https://github.com/raselhossain79)*
